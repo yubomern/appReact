@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+      <title>AX PRO Wireless Alarm System
+      </title>
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+      
+        <link href="https://cdn.jsdelivr.net/npm/simple-datatables@latest/dist/style.css" rel="stylesheet" />
+        <link href="/static/css/styles.css" rel="stylesheet" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css">
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="/static/js/common.js"></script>
+    
+        <script src="https://use.fontawesome.com/releases/v6.1.0/js/all.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://use.fontawesome.com/releases/v6.1.0/js/all.js" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://use.fontawesome.com/releases/v6.1.0/js/all.js" crossorigin="anonymous"></script>
+    <style>
+        body {
+            font-family: Arial;
+            background: #0b0b0b;
+            color: #e8e8e8;
+            padding: 16px
+        }
+
+        .card {
+            background: #111;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px
+        }
+
+        .log {
+            background: #000;
+            padding: 8px;
+            height: 300px;
+            overflow: auto;
+            border-radius: 6px;
+            border: 1px solid #333
+        }
+
+        .btn {
+            padding: 6px 10px;
+            margin: 6px
+        }
+    </style>
+
+</head>
+    
+    <body class="sb-nav-fixed">
+        
+<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+    <!-- Navbar Brand-->
+    <a class="navbar-brand ps-3" href="/">AX PRO<br> Systeme d'alarme
+    </a>
+    <!-- Sidebar Toggle-->
+    <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i class="fas fa-bars"></i></button>
+    <!-- Navbar Search-->
+    <form class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2 my-md-0">
+        <!--<div class="input-group">
+            <input class="form-control" type="text" placeholder="Search for..." aria-label="Search for..." aria-describedby="btnNavbarSearch" />
+            <button class="btn btn-primary" id="btnNavbarSearch" type="button"><i class="fas fa-search"></i></button>
+        </div>-->
+    </form>
+    <!-- Navbar-->
+     <ul class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4">
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                <li><a id="username" class="dropdown-item" href="#!">{{username}} {{lastname}}</a></li>
+                <!--<li><a class="dropdown-item" href="#!">Settings</a></li>-->
+                <li><hr class="dropdown-divider" /></li>
+                <form id="logout-form">
+                    <button type="submit" class="dropdown-item">Deconnexion</button>
+                </form>
+            </ul>
+        </li>
+    </ul>
+    <div id="myRole" style="display: none;">{{role}}</div>
+</nav>
+
+
+        <div id="layoutSidenav">
+            <div id="layoutSidenav_nav">
+                <!-------------------------------------->
+                
+            </div>
+            <div id="layoutSidenav_content">
+                <main>
+                    <script>
+        async function fetchLogsAndLastCommand() {
+            // Fetch last 10 log lines
+            let logs = [];
+            try {
+                let res = await fetch('/api/last10line'); // last 10 lines API
+                logs = await res.json();
+            } catch (e) {
+                logs = ["Error loading logs: " + e.message];
+            }
+
+            // Get last sent command from page
+            let lastCmd = document.getElementById("senderlast").innerHTML || "";
+
+            // Combine logs and last command for modal
+            let content = "=== Last 10 Logs ===\n";
+            content += logs.join("\n");
+            content += "\n\n=== Last Sent Command ===\n";
+            content += lastCmd;
+
+            return content;
+        }
+
+        document.getElementById('showLogsBtn').addEventListener('click', async () => {
+            let content = await fetchLogsAndLastCommand();
+
+            Swal.fire({
+                title: 'Logs & Last Command',
+                html: `<textarea readonly class="w-full h-64 p-2 border rounded bg-gray-100" style="resize: none;">${content}</textarea>`,
+                showCloseButton: true,
+                showCancelButton: false,
+                focusConfirm: false,
+                confirmButtonText: 'Close'
+            });
+        });
+    </script>
+    <!-- Main content -->
+    <div class="container mx-auto mt-8 px-4 grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+
+
+        <!-- Sender Form -->
+        <div class="bg-white shadow rounded p-6">
+            <h2 class="text-xl font-semibold mb-4">Send Command</h2>
+            <form id="senderForm" class="grid grid-cols-1 gap-4">
+                <input type="text" name="IDCodeAppariel" id="IDCodeAppariel" placeholder="Device ID" class="border rounded p-2" value="Q04555581" required>
+                <input type="text" name="IDClient" id="IDClient" placeholder="Client ID" class="border rounded p-2" value="99999990" required>
+                <input type="text" name="arg" id="arg" placeholder="Arg" class="border rounded p-2" value="1310" required>
+                <input type="text" name="IDPARTITION" id="IDPARTITION" placeholder="Partition" class="border rounded p-2" value="3" required>
+                <div class="flex space-x-2 mt-2">
+                    <button type="button" id="sendBtn" class="bg-green-600 text-white px-4 py-2 rounded flex items-center">
+                        <i class="fas fa-paper-plane mr-2"></i>Send
+                    </button>
+                    <button type="reset" class="bg-gray-400 text-white px-4 py-2 rounded">Reset</button>
+                </div>
+            </form>
+            <pre id="res" class="bg-gray-100 p-4 rounded mt-4 min-h-[80px]"></pre>
+        </div>
+
+        <!-- Receiver Queue -->
+        <div class="bg-white shadow rounded p-6">
+            <h2 class="text-xl font-semibold mb-4">Receiver Queue (Dequeued Messages)</h2>
+            <div class="overflow-x-auto">
+                <table id="receiverTable" class="min-w-full table-auto border-collapse border border-gray-300">
+                    <thead>
+                        <tr class="bg-gray-200 text-gray-700">
+                            <th class="border px-4 py-2">#</th>
+                            <th class="border px-4 py-2">Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- AJAX loaded -->
+                        Receiver Queue (Dequeued Messages)
+                        <p id="senderlast"></p>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Last 10 Commands -->
+        <div class="col-span-1 lg:col-span-2 bg-white shadow rounded p-6">
+            <h2 class="text-xl font-semibold mb-4">Last 10 Commands</h2>
+            <div class="overflow-x-auto">
+                <table id="last10Table" class="min-w-full table-auto border-collapse border border-gray-300">
+                    <thead>
+                        <tr class="bg-gray-200 text-gray-700">
+                            <th class="border px-4 py-2">ID</th>
+                            <th class="border px-4 py-2">Date</th>
+                            <th class="border px-4 py-2">Device</th>
+                            <th class="border px-4 py-2">Client</th>
+                            <th class="border px-4 py-2">Code</th>
+                            <th class="border px-4 py-2">Arg</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#last10}}
+                        <tr class="hover:bg-gray-100">
+                            <td class="border px-4 py-2">{{ID_DB}}</td>
+                            <td class="border px-4 py-2">{{date}}</td>
+                            <td class="border px-4 py-2">{{ID_code_Appareil}}</td>
+                            <td class="border px-4 py-2">{{ID_Client}}</td>
+                            <td class="border px-4 py-2">{{cmd_code}}</td>
+                            <td class="border px-4 py-2">{{cmd_arg}}</td>
+                        </tr>
+                        {{/last10}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>eqmx_logv2.txt <i class="fas fa-eye mr-2"></i></div>
+        <ul id="logList"></ul>
+        <p id="senderlast"></p>
+
+        <div class="container mx-auto mt-8">
+            <button id="showMessagesBtn" class="bg-blue-600 text-white px-4 py-2 rounded flex items-center">
+                <i class="fas fa-envelope mr-2"></i> Show Recent Messages
+            </button>
+        </div>
+
+
+
+
+
+
+    </div>
+    <script>
+        async function fetchRecentMessages() {
+            try {
+                let res = await fetch('/messages');
+                let data = await res.json();
+
+                if (!Array.isArray(data)) return ["No messages"];
+                let content = data.map((msg, idx) => {
+                    // Assuming msg has topic & payload fields
+                    let t = msg.topic || msg["topic"] || "";
+                    let p = msg.payload || msg["payload"] || "";
+                    return `${idx + 1}. Topic: ${t} | Payload: ${p}`;
+                }).join("\n");
+
+                return content;
+            } catch (e) {
+                return ["Error fetching messages: " + e.message];
+            }
+        }
+
+        document.getElementById('showMessagesBtn').addEventListener('click', async () => {
+            let content = await fetchRecentMessages();
+
+            Swal.fire({
+                title: 'Recent Messages',
+                html: `<textarea readonly class="w-full h-64 p-2 border rounded bg-gray-100" style="resize: none;">${content}</textarea>`,
+                showCloseButton: true,
+                showCancelButton: false,
+                focusConfirm: false,
+                confirmButtonText: 'Close'
+            });
+        });
+    </script>
+    <script>
+
+        async function loadLog() {
+            try {
+                let res = await fetch('/api/last10line');
+                let data = await res.json();
+                let ul = document.getElementById('logList');
+                ul.innerHTML = '';
+                data.forEach(line => {
+                    let li = document.createElement('li');
+                    li.textContent = line;
+                    ul.appendChild(li);
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        loadLog();
+        setInterval(loadLog, 3000); // refresh every 3 seconds
+
+
+        async function sendMsg() {
+            const form = document.getElementById('senderForm');
+            let data = {};
+            for (let e of form.elements) if (e.name) data[e.name] = e.value;
+
+            const resBox = document.getElementById('res');
+            resBox.textContent = "Sending...";
+
+            try {
+                let r = await fetch('/api/v1/sendmessage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                let text = await r.text();
+                resBox.textContent = text;
+
+                if (r.ok) {
+                    Swal.fire({ icon: 'success', title: 'Command Sent', text: text, timer: 2000 });
+                    loadReceiver();
+                    loadLast10();
+                    document.getElementById("senderlast").innerHTML = text;
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Error', text });
+                }
+            } catch (err) {
+                resBox.textContent = "Error: " + err.message;
+                Swal.fire({ icon: 'error', title: 'Network Error', text: err.message });
+            }
+        }
+
+    </script>
+
+    <script>
+        // Send command
+        async function sendMsg() {
+            const form = document.getElementById('senderForm');
+            let data = {};
+            for (let e of form.elements) if (e.name) data[e.name] = e.value;
+
+            const resBox = document.getElementById('res');
+            resBox.textContent = "Sending...";
+
+            try {
+                let r = await fetch('/api/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                let text = await r.text();
+                resBox.textContent = text;
+
+
+
+
+                if (r.ok) {
+                    Swal.fire({ icon: 'success', title: 'Command Sent', text: text, timer: 2000 });
+                    loadReceiver();
+                    loadLast10();
+                    var _lastReceived = document.getElementById("senderlast");
+                    _lastReceived.innerHTML = JSON.stringify(data);
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Error', text });
+                }
+            } catch (err) {
+                resBox.textContent = "Error: " + err.message;
+                Swal.fire({ icon: 'error', title: 'Network Error', text: err.message });
+            }
+        }
+
+        document.getElementById('sendBtn').addEventListener('click', sendMsg);
+
+        // Load receiver queue
+        async function loadReceiverapp() {
+            try {
+                let res = await fetch('/api/eqmx'); // change endpoint if separate receiver API
+                let data = await res.json();
+                console.table(data);
+                let tbody = document.getElementById('receiverTable').querySelector('tbody');
+                tbody.innerHTML = '';
+                Object.keys(data["msg"]).forEach((key, index) => {
+                    console.log(data[key].ID_code_Appareil);
+                    console.log(data[key]);
+                    let tr = document.createElement('tr');
+                    tr.className = index % 2 === 0 ? 'bg-gray-50' : 'bg-white';
+                    tr.innerHTML = `<td class="border px-4 py-2">${index + 1}</td>
+                                                <td class="border px-4 py-2">${data[key].ID_code_Appareil || ''}</td>`;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) { console.error(err); }
+        }
+        async function loadReceiver() {
+            try {
+                let res = await fetch('/api/eqmx');
+                let data = await res.json();
+
+                console.table(data.msg);
+
+                let tbody = document.getElementById('receiverTable').querySelector('tbody');
+                tbody.innerHTML = '';
+
+                data.msg.forEach((row, index) => {
+                    let tr = document.createElement('tr');
+                    tr.className = index % 2 === 0 ? 'bg-gray-50' : 'bg-white';
+
+                    tr.innerHTML = `
+                            <td class="border px-4 py-2">${index + 1}</td>
+                            <td class="border px-4 py-2">${row.ID_code_Appareil || ''}</td>
+                            <td class="border px-4 py-2">${row.ID_Client || ''}</td>
+                            <td class="border px-4 py-2">${row.cmd_code || ''}</td>
+                            <td class="border px-4 py-2">${row.date || ''}</td>
+                        `;
+
+                    tbody.appendChild(tr);
+                });
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+
+        // Reload last 10 commands
+        async function loadLast10() {
+            // optionally fetch /api/last10commands endpoint if available
+            // here we'll just refresh the page data if using mustache
+        }
+
+        // Auto-refresh receiver queue every 3 seconds
+        setInterval(loadReceiver, 3000);
+        window.onload = loadReceiver;
+
+    </script>
+                </main>
+                <footer class="py-4 bg-light mt-auto">
+                    <div class="container-fluid px-4">
+                        <div class="d-flex align-items-center justify-content-between small">
+                            <div class="text-muted">Copyright &copy;Website <script> new Date().getFullYear(); </script> </div>
+
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+        <script src="/static/assets/demo/chart-area-demo.js"></script>
+        <script src="/static/assets/demo/chart-bar-demo.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/simple-datatables@latest" crossorigin="anonymous"></script>
+        <script src="/static/js/datatables-simple-demo.js"></script>
+        <script src="/static/js/scripts.js"></script>
+        <script>
+            $(document).ready(function(){
+              //$("#drop-conn").hide();
+              $("#viewDetails").click(function(e) {
+                if($("#c1").text()!=0){
+                e.preventDefault();
+                $("#drop-conn").toggle();
+                }
+              });
+            
+              $("#myInput").on("keyup", function() {
+                var value = $(this).val().toLowerCase();
+                $("#list-group li").filter(function() {
+                  $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+              });
+              /*****************/
+              $("#viewDetails1").click(function(e) {
+                if($("#c2").text()!=0){
+                e.preventDefault();
+                $("#drop-conn1").toggle();
+                }
+              });
+            
+              $("#myInput1").on("keyup", function() {
+                var value = $(this).val().toLowerCase();
+                $("#list-group1 li").filter(function() {
+                  $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+              });
+              /****************/
+              $("#viewDetails2").click(function(e) {
+                if($("#c3").text()!=0){
+                e.preventDefault();
+                $("#drop-conn2").toggle();
+                }
+              });
+            
+              $("#myInput2").on("keyup", function() {
+                var value = $(this).val().toLowerCase();
+                $("#list-group2 li").filter(function() {
+                  $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+              });
+              /************************/
+              $("#viewDetails3").click(function(e) {
+                if($("#c4").text()!=0){
+                e.preventDefault();
+                $("#drop-conn3").toggle();
+                }
+              });
+            
+              $("#myInput3").on("keyup", function() {
+                var value = $(this).val().toLowerCase();
+                $("#list-group3 li").filter(function() {
+                  $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+              });
+            });
+            </script>
+            
+    </body>
+</html>

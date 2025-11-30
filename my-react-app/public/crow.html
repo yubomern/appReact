@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+      <title>AX PRO Wireless Alarm System
+      </title>
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+      
+        <link href="https://cdn.jsdelivr.net/npm/simple-datatables@latest/dist/style.css" rel="stylesheet" />
+        <link href="/static/css/styles.css" rel="stylesheet" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css">
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="/static/js/common.js"></script>
+    
+        <script src="https://use.fontawesome.com/releases/v6.1.0/js/all.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    </head>
+    <body class="sb-nav-fixed">
+        
+<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+    <!-- Navbar Brand-->
+    <a class="navbar-brand ps-3" href="http://188.165.236.167:18080/index">AX PRO<br> Système d'alarme
+    </a>
+    <!-- Sidebar Toggle-->
+    <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i class="fas fa-bars"></i></button>
+    <!-- Navbar Search-->
+    <form class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2 my-md-0">
+        <!--<div class="input-group">
+            <input class="form-control" type="text" placeholder="Search for..." aria-label="Search for..." aria-describedby="btnNavbarSearch" />
+            <button class="btn btn-primary" id="btnNavbarSearch" type="button"><i class="fas fa-search"></i></button>
+        </div>-->
+    </form>
+    <!-- Navbar-->
+     <ul class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4">
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                <li><a id="username" class="dropdown-item" href="#!">{{username}} {{lastname}}</a></li>
+                <!--<li><a class="dropdown-item" href="#!">Settings</a></li>-->
+                <li><hr class="dropdown-divider" /></li>
+                <form id="logout-form">
+                    <button type="submit" class="dropdown-item">Déconnexion</button>
+                </form>
+            </ul>
+        </li>
+    </ul>
+    <div id="myRole" style="display: none;">{{role}}</div>
+</nav>
+
+
+        <div id="layoutSidenav">
+            <div id="layoutSidenav_nav">
+                <!-------------------------------------->
+                
+            </div>
+            <div id="layoutSidenav_content">
+                <main>
+                    <div class="container-fluid px-4">
+                        <h1 class="mt-4">Dashboard</h1>
+                        <ol class="breadcrumb mb-4">
+                           <!---- <li class="breadcrumb-item active">Dashboard</li>-->
+                        </ol>
+                        <div class="row">
+                            <div class="col-xl-3 col-md-6">
+                                <div class="card bg-primary text-white mb-4">
+                                    <div class="card-body">Appareils connectés<br> <a id="c1">{{countConn}}</a> / {{count}}</div>
+                                    <div class="card-footer d-flex align-items-center justify-content-between">
+                                        <a class="small text-white stretched-link" href="#" id="viewDetails">Voir les détails</a>
+                                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                                    </div>
+                                   
+                                </div> 
+                                <div id="drop-conn"  style="display: none;width: 130%;">
+                                    <!--<input autocomplete="off" class="form-control" id="myInput" type="text" placeholder="Recherche par numéro de série ou code client">
+                                    -->
+                                    <div  class="input-group ">
+                                        <input id="myInput" autocomplete="off" class="form-control" type="text" placeholder="Recherche..." />
+                                        <span is="span1" class="input-group-text"  data-bs-toggle="tooltip" data-bs-placement="right" title="Recherche par numéro de série ou code client" >
+                                          <i class="fa fa-question-circle" aria-hidden="true" style="font-size: 1.5rem;"></i>
+
+                                      </span>
+                                    </div>
+                                    <div style="height: 300px; overflow-y: auto; overflow-x: auto;">
+                                    <ul id="list-group" class="list-group">
+                                      <li class="list-group-item list-group-item-info  fixed-header" style="background-color: #f0f0f0;">
+                                        <div style="display: grid; grid-template-columns: 2fr 2fr 2fr 2fr 1fr; white-space: nowrap;">
+                                            <div><strong>N° de série</strong></div> <!-- Title for Serial column -->
+                                            <div><strong>Code Client</strong></div> <!-- Title for Client column -->
+                                            <div><strong></strong></div> 
+                                            <div><strong></strong></div> 
+                                            <div><strong></strong></div> 
+                                        </div>
+                                    </li>
+                                    {{#connected}}
+                                    <li class="list-group-item list-group-item-info" >
+                                        <div style="display: grid; grid-template-columns: 2fr 2fr 2fr 2fr 1fr; white-space: nowrap;">
+                                            <div>{{serial}}</div>
+                                            <div>{{client}}</div>
+                                            <div><p><a href="/partition-status?serial={{serial}}" id="serialReq"class="link-primary link-underline-dark link-offset-2 link-underline-opacity-25 link-opacity-100-hover link-underline-opacity-100-hover">Partitions</a></p></div>
+                                            <div><p><a href="/zones?serial={{serial}}" id="serialReq"class="link-primary link-underline-dark link-offset-2 link-underline-opacity-25 link-opacity-100-hover link-underline-opacity-100-hover">Zones</a></p></div>
+                                            <div><p><a href="/ext-status?serial={{serial}}" id="serialReq"class="link-primary link-underline-dark link-offset-2 link-underline-opacity-25 link-opacity-100-hover link-underline-opacity-100-hover">État</a></p></div>
+
+                                        </div>
+                                    </li>
+                                    {{/connected}}
+                                  </ul> 
+                                </div>
+                                </div> 
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="card bg-warning text-white mb-4">
+                                    <div class="card-body">Appareils déconnectés<br> <a id="c2">{{countDis}}</a> / {{count}}</div>
+                                    <div class="card-footer d-flex align-items-center justify-content-between">
+                                        <a class="small text-white stretched-link" href="#" id="viewDetails1">Voir les détails</a>
+                                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                                    </div>
+                                </div>
+                                <div id="drop-conn1"  style="display: none;">
+                                    <!--<input autocomplete="off" class="form-control" id="myInput1" type="text" placeholder="Recherche par numéro de série ou code client">
+                                    -->
+                                    <div  class="input-group ">
+                                        <input id="myInput1" autocomplete="off" class="form-control" type="text" placeholder="Recherche..." />
+                                        <span is="span2" class="input-group-text"  data-bs-toggle="tooltip" data-bs-placement="right" title="Recherche par numéro de série ou code client" >
+                                          <i class="fa fa-question-circle" aria-hidden="true" style="font-size: 1.5rem;"></i>
+
+                                      </span>
+                                    </div>
+                                    <div style="height: 300px; overflow-y: auto;">
+                                    <ul id="list-group1" class="list-group">
+                                      <li class="list-group-item list-group-item-warning  fixed-header" style="background-color: #f0f0f0;">
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr;">
+                                            <div><strong>N° de série</strong></div> <!-- Title for Serial column -->
+                                            <div><strong>Code Client</strong></div> <!-- Title for Client column -->
+                                        </div>
+                                    </li>
+                                    {{#disconnected}}
+                                    <li class="list-group-item list-group-item-warning">
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr;">
+                                            <div>{{serial}}</div>
+                                            <div>{{client}}</div>
+                                        </div>
+                                    </li>
+                                    {{/disconnected}}
+                                  </ul> 
+                                </div>
+                                </div> 
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="card bg-success text-white mb-4">
+                                    <div class="card-body">Appareils en stock<br> <a id="c3">{{countStock}}</a> / {{count}}</div>
+                                    <div class="card-footer d-flex align-items-center justify-content-between">
+                                        <a class="small text-white stretched-link" href="#" id="viewDetails2">Voir les détails</a>
+                                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                                    </div>
+                                </div>
+                                <div id="drop-conn2"  style="display: none;">
+                                    <!--<input autocomplete="off" class="form-control" id="myInput2" type="text" placeholder="Recherche par numéro de série ou code client">
+                                    -->
+                                    <div  class="input-group ">
+                                        <input id="myInput2" autocomplete="off" class="form-control" type="text" placeholder="Recherche..." />
+                                        <span is="span3" class="input-group-text"  data-bs-toggle="tooltip" data-bs-placement="right" title="Recherche par numéro de série ou code client" >
+                                          <i class="fa fa-question-circle" aria-hidden="true" style="font-size: 1.5rem;"></i>
+
+                                      </span>
+                                    </div>
+                                    <div style="height: 300px; overflow-y: auto;">
+                                    <ul id="list-group2" class="list-group">
+                                      <li class="list-group-item list-group-item-success  fixed-header" style="background-color: #f0f0f0;">
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr;">
+                                            <div><strong>N° de série</strong></div> <!-- Title for Serial column -->
+                                           
+                                        </div>
+                                    </li>
+                                    {{#stock}}
+                                    <li class="list-group-item list-group-item-success">{{serial}}</li>
+                                    {{/stock}}
+                                  </ul> 
+                                </div>
+                                </div> 
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="card bg-danger text-white mb-4">
+                                    <div class="card-body">Appareils en service<br> <a id="c4">{{countlinked}}</a> / {{count}}</div>
+                                    <div class="card-footer d-flex align-items-center justify-content-between">
+                                        <a class="small text-white stretched-link" href="#" id="viewDetails3">Voir les détails</a>
+                                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                                    </div>
+                                </div>
+                                <div id="drop-conn3"  style="display: none;">
+                                    <!--<input autocomplete="off" class="form-control" id="myInput3" type="text" placeholder="Recherche par numéro de série ou code client">
+                                    -->
+                                    <div  class="input-group ">
+                                        <input id="myInput3" autocomplete="off" class="form-control" type="text" placeholder="Recherche..." />
+                                        <span is="span4" class="input-group-text"  data-bs-toggle="tooltip" data-bs-placement="right" title="Recherche par numéro de série ou code client" >
+                                          <i class="fa fa-question-circle" aria-hidden="true" style="font-size: 1.5rem;"></i>
+
+                                      </span>
+                                    </div>
+                                    <div style="height: 300px; overflow-y: auto;">
+                                    <ul id="list-group3" class="list-group">
+                                      <li class="list-group-item list-group-item-danger  fixed-header" style="background-color: #f0f0f0;">
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr;">
+                                            <div><strong>N° de série</strong></div> <!-- Title for Serial column -->
+                                            <div><strong>Code Client</strong></div> <!-- Title for Client column -->
+                                        </div>
+                                    </li>
+                                    {{#linked}}
+                                    <li class="list-group-item list-group-item-danger">
+                                       <div style="display: grid; grid-template-columns: 1fr 1fr;">
+                                        <div>{{serial}}</div>
+                                        <div>{{client}}</div>
+                                    </div>
+                                        
+                                    </li>
+                                    {{/linked}}
+                                  </ul> 
+                                </div>
+                                </div> 
+                            </div>
+                        </div>
+                      
+
+                    </div>
+                </main>
+                <footer class="py-4 bg-light mt-auto">
+                    <div class="container-fluid px-4">
+                        <div class="d-flex align-items-center justify-content-between small">
+                            <div class="text-muted">Copyright &copy;Website 2024</div>
+
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+        <script src="/static/assets/demo/chart-area-demo.js"></script>
+        <script src="/static/assets/demo/chart-bar-demo.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/simple-datatables@latest" crossorigin="anonymous"></script>
+        <script src="/static/js/datatables-simple-demo.js"></script>
+        <script src="/static/js/scripts.js"></script>
+        <script>
+            $(document).ready(function(){
+              //$("#drop-conn").hide();
+              $("#viewDetails").click(function(e) {
+                if($("#c1").text()!=0){
+                e.preventDefault();
+                $("#drop-conn").toggle();
+                }
+              });
+            
+              $("#myInput").on("keyup", function() {
+                var value = $(this).val().toLowerCase();
+                $("#list-group li").filter(function() {
+                  $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+              });
+              /*****************/
+              $("#viewDetails1").click(function(e) {
+                if($("#c2").text()!=0){
+                e.preventDefault();
+                $("#drop-conn1").toggle();
+                }
+              });
+            
+              $("#myInput1").on("keyup", function() {
+                var value = $(this).val().toLowerCase();
+                $("#list-group1 li").filter(function() {
+                  $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+              });
+              /****************/
+              $("#viewDetails2").click(function(e) {
+                if($("#c3").text()!=0){
+                e.preventDefault();
+                $("#drop-conn2").toggle();
+                }
+              });
+            
+              $("#myInput2").on("keyup", function() {
+                var value = $(this).val().toLowerCase();
+                $("#list-group2 li").filter(function() {
+                  $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+              });
+              /************************/
+              $("#viewDetails3").click(function(e) {
+                if($("#c4").text()!=0){
+                e.preventDefault();
+                $("#drop-conn3").toggle();
+                }
+              });
+            
+              $("#myInput3").on("keyup", function() {
+                var value = $(this).val().toLowerCase();
+                $("#list-group3 li").filter(function() {
+                  $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+              });
+            });
+            </script>
+            
+    </body>
+</html>
